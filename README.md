@@ -1,41 +1,43 @@
-# MINTS-AI Dream V2.0
+# MINTS-AI Dream V2
 
-Dream V2.0 is a Raspberry Pi carrier board for the MINTS-AI environmental sensing nodes. It plugs onto the Pi's 40-pin GPIO header and brings together air-quality sensors, power monitoring and Qwiic expansion ports on a single board, so a full sensing node can be built from a Pi, this PCB and a few off-the-shelf sensor modules.
+Dream V2 is a carrier board for the MINTS-AI environmental sensing nodes, built around the **Raspberry Pi**. It plugs onto the 40-pin GPIO header and connects particulate, CO₂, methane and climate sensors, plus Qwiic and SPI expansion ports, on one 79 × 79 mm two-layer board.
 
-![PCB layout](images/pcb-layout.webp)
+![Dream V2 in the KiCad PCB editor](images/pcb-editor.png)
 
-![3D render](images/board-3d.png)
+| Top | Bottom |
+| --- | --- |
+| ![3D render, top](images/board-3d-top.png) | ![3D render, bottom](images/board-3d-bottom.png) |
 
-## What the board does
+*Parts without an available 3D model, such as the power switch, RGB LED, methane sensor and bulk capacitor, appear as bare pads in the renders.*
 
-- **Gas and climate sensing** – an on-board Bosch BME280 (temperature, humidity, pressure) and a footprint for the Figaro TGS2611-C00 methane sensor.
-- **CO₂ sensing** – a 10-pin header (J5) and outline for a COZIR CO₂ sensor, plus a UART Qwiic port (J6) for it.
-- **Particulate sensing** – a 5-pin connector (J3) for the Piera Systems IPS-7100 particle sensor, with its outline on the silkscreen.
-- **Power input and monitoring** – a USB-C receptacle (J11) supplies 5 V to the Pi and sensors through an ON/OFF pushbutton (S1). A TI INA219 with a 0.1 Ω shunt measures bus voltage and current over I²C.
-- **Expansion** – five Qwiic (JST-SH 1 mm) connectors spread over separate Raspberry Pi I²C buses, and a 6-pin SPI header (J7).
-- **Status** – one WS2812B addressable RGB LED.
+## What's new in V2
 
-## Main components
+V2 keeps the same sensors, connectors and Raspberry Pi pinout as Dream V1, with a reworked layout:
 
-| Ref | Part | Role |
-| --- | --- | --- |
-| J1 | 2×20 2.54 mm socket | Raspberry Pi GPIO header |
-| J11 | Amphenol 10132328-10011LF | USB-C power input (R6/R7 5.1 kΩ CC pull-downs) |
-| S1 | NKK NK236 | ON/OFF pushbutton |
-| C7 | Panasonic EEV107M010S9GAA | 100 µF bulk capacitor on 5 V |
-| U1 | Diodes AP2112K-3.3 | 3.3 V LDO for the BME280 |
-| U2 | Bosch BME280 | Temperature / humidity / pressure |
-| Q1 | BSS138 (dual) | I²C level shifting for the BME280 |
-| U3 + R4 | TI INA219BxDCN + 0.1 Ω 2512 shunt | 5 V current / power monitor |
-| IC1 | Figaro TGS2611-C00 | Methane sensor |
-| J5 | Harwin M20-7830542 | COZIR CO₂ sensor header |
-| J3 | Würth 679305124022 | IPS-7100 particulate sensor connector |
-| J2, J4, J6, J8, J9 | Qwiic vertical | I²C bus 5, 3, UART, 4, 1 |
-| J7 | Molex 5013310607 | SPI header |
-| D1 + R8 | WS2812B + 330 Ω | Status LED |
-| JP1–JP3 | Solder jumpers | INA219 (A0/A1) and BME280 I²C address select |
+### Changed
 
-The full bill of materials is in [`dreamV2_0_BOM.csv`](dreamV2_0_BOM.csv), and an interactive BOM is in [`bom/ibom.html`](bom/ibom.html).
+- **USB-C power input moved to the top edge.** In V1 the connector sat near the middle of the board. It is now beside the power switch.
+- **New power switch.** A 3-pin NKK switch on the top edge replaces V1's 4-pin AB11AH-FC.
+- **Methane sensor moved to the back.** The TGS2611 is now mounted on the underside of the board.
+- **Updated routing.** The power and signal traces were rerouted around the new part positions, and the board is about 1 mm smaller on each side.
+
+## Connectors
+
+| Ref | Use | Interface | Header pins | Supply |
+| --- | --- | --- | --- | --- |
+| J3 | IPS-7100 particulate sensor | I²C bus 3 | 13 / 15 | 5 V |
+| J5 | COZIR CO₂ sensor | UART | 8 / 10 | 3.3 V |
+| J6 | COZIR or serial, Qwiic connector | UART | 8 / 10 | 3.3 V |
+| J9 | Qwiic | I²C bus 1 | 3 / 5 | 3.3 V |
+| J4 | Qwiic connector | I²C bus 3 | 13 / 15 | 5 V |
+| J8 | Qwiic connector | I²C bus 4 | 16 / 18 | 5 V |
+| J2 | Qwiic | I²C bus 5 | 29 / 31 | 3.3 V |
+| J7 | SPI expansion | SPI0 | 19 / 21 / 23 / 24 | 5 V |
+| J11 | USB-C power input | – | – | 5 V |
+
+Also on the board: a BME280 climate sensor on I²C bus 5, a TGS2611 methane sensor read through an INA219 on I²C bus 4, and a WS2812B RGB LED on pin 12. Solder jumpers set the I²C addresses of the INA219 and BME280.
+
+> **Check voltages before connecting a sensor.** J4 and J8 use the Qwiic connector shape but supply 5 V, so do not plug standard 3.3 V Qwiic modules into them. J3 also supplies 5 V, while its SDA and SCL lines go straight to 3.3 V GPIO.
 
 ## Files
 
@@ -43,15 +45,23 @@ The full bill of materials is in [`dreamV2_0_BOM.csv`](dreamV2_0_BOM.csv), and a
 | --- | --- |
 | `dreamV2.kicad_pro` | KiCad project (open this) |
 | `dreamV2.kicad_sch` | Schematic |
-| `dreamV2.kicad_pcb` | PCB layout |
-| `dreamV2.step` | 3D model of the board (exported from an earlier layout revision) |
+| `dreamV2.kicad_pcb` | Board layout, a later revision than the V2.0 layout pictured above |
+| `dreamV2.step` | 3D model of the board |
+| `dreamV2_0_BOM.csv`, `bom/ibom.html` | Bill of materials and interactive BOM |
 | `exports/`, `exports.zip` | Gerber and drill files |
-| `nextpcb/`, `exports-NEXTPCB/` | NextPCB fabrication and assembly (BOM / CPL) files |
-| `footprints/` | Footprint report |
-| `dreamV2-backups/` | KiCad automatic project backups |
+| `nextpcb/`, `exports-NEXTPCB/` | NextPCB fabrication and assembly files |
+| `dreamV2-backups/` | KiCad project backups |
 
-The fabrication outputs in `exports/` and `nextpcb/` still carry the old `dreamV1_0` file prefix. Regenerate them from `dreamV2.kicad_pcb` before ordering boards.
+The fabrication files keep the original `dreamV1_0` file prefix.
 
-## Opening the project
+Open the project in **KiCad 9 or newer**. Some footprints come from the [SparkFun KiCad libraries](https://github.com/sparkfun/SparkFun-KiCad-Libraries).
 
-Open `dreamV2.kicad_pro` in KiCad 9 or newer.
+## Credits
+
+Dream is a MINTS-AI team project by Lakitha Wijeratne, John Phelan, Leonardo Murillo, Dheeraj Somashekar and Rittik Patra.
+
+Other versions: [Dream V4](https://github.com/Dheerajsom/MINTS_DREAM_V4) and the [MINTS PCB repository](https://github.com/mi3nts/PCBMints2025), which includes V1 and V3.
+
+## License
+
+[MIT](LICENSE)
